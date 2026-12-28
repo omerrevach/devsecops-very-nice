@@ -4,7 +4,7 @@
 image:
   repository: ghcr.io/omerrevach/devsecops-very-nice
   # Set by CI after the image is signed. We deploy by digest, never a tag.
-  digest: "sha256:5b7526c47a66caeb121ed230d3abdb2ea831d0fd2ebb9d63d515d168e8a20e5c"
+  digest: "sha256:fec1d2d4152a805f7679bc6a63851fd04d6dfb9b3184a8497582fba44ed56738"
 
 replicaCount: 1
 
