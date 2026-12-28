@@ -10,7 +10,7 @@ help:
 	@echo "make tf-apply      - provision EC2 + bootstrap k3s/ArgoCD/Kyverno"
 	@echo "make tf-destroy    - tear everything down"
 	@echo "make ssm           - log into the box via SSM (no SSH)"
-	@echo "make argocd-ui     - tunnel the Argo CD UI to https://localhost:8080"
+	@echo "make argocd-ui     - print the Argo CD UI URL (served via Traefik)"
 	@echo "make argocd-pass   - print the initial Argo CD admin password"
 
 # Create the state bucket: versioned, encrypted, private.
@@ -38,12 +38,9 @@ tf-destroy:
 ssm:
 	aws ssm start-session --target $$(cd terraform && terraform output -raw instance_id)
 
-# Port-forward Argo CD's UI. Needs the SSM session-manager-plugin installed.
+# Argo CD UI is served through Traefik; this just prints the URL.
 argocd-ui:
-	@echo "Browse https://localhost:8080 (user: admin) once connected"
-	aws ssm start-session --target $$(cd terraform && terraform output -raw instance_id) \
-		--document-name AWS-StartPortForwardingSession \
-		--parameters '{"portNumber":["8080"],"localPortNumber":["8080"]}'
+	@cd terraform && terraform output -raw argocd_url && echo "   (user: admin)"
 
 argocd-pass:
 	aws ssm start-session --target $$(cd terraform && terraform output -raw instance_id) \

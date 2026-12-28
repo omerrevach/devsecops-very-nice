@@ -21,3 +21,8 @@ output "ingress_host_prod" {
 output "app_urls" {
   value = "dev:  http://dev.${module.ec2.public_ip}.nip.io   prod: http://prod.${module.ec2.public_ip}.nip.io"
 }
+
+output "argocd_url" {
+  description = "Argo CD UI through Traefik (user: admin)."
+  value       = "http://argocd.${module.ec2.public_ip}.nip.io"
+}
