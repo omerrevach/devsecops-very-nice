@@ -7,8 +7,8 @@ app = FastAPI(title="devsecops-very-nice")
 
 # These are baked into the image. Change COLOR/VERSION, and the running app
 # visibly changes once the pipeline builds, signs and deploys the new image.
-COLOR = "#16a34a"
-VERSION = "v2"
+COLOR = "#2563eb"
+VERSION = "v1"
 
 # Which environment this pod runs in. Comes from the Helm values (dev/prod).
 ENVIRONMENT = os.getenv("APP_ENV", "dev")

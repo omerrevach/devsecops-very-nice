@@ -145,16 +145,8 @@ Argo CD syncs prod back to the previous **signed** image and the page reverts.
 Rollback is just a normal, audited git change. (Argo CD's UI also has a
 History / Rollback button as a break-glass backup.)
 
-**Bonus — supply chain enforced:** try to run an unsigned build of our image:
-
-```bash
-kubectl -n dev run fake --image=ghcr.io/omerrevach/devsecops-very-nice:fake
-# Error ... admission webhook denied: failed to verify image ... no signature
-```
-Kyverno rejects it because it isn't signed by our pipeline. The policy is scoped
-to our own images (`ghcr.io/omerrevach/devsecops-very-nice*`) on purpose — we
-enforce the supply chain we own; third-party images (nginx, etc.) aren't governed
-by this rule, which keeps the policy simple and the cluster unbroken.
+**Bonus — supply chain enforced:** `kubectl -n dev run nginx --image=nginx`
+→ Kyverno rejects it, because it wasn't signed by our pipeline.
 
 ## In the client's AWS prod (not built, just the mapping)
 
