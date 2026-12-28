@@ -29,9 +29,10 @@ helm install argocd argo/argo-cd -n argocd --version "${argocd_chart_version}" \
 kubectl create namespace kyverno
 helm install kyverno kyverno/kyverno -n kyverno --version "${kyverno_chart_version}" --wait --timeout 10m
 
-# GitOps objects from the repo
+# GitOps objects from the repo. Argo CD then manages the Kyverno policy
+# (platform) and the app (dev/prod) from git.
 git clone "${repo_url}" /opt/app
-kubectl apply -f /opt/app/bootstrap/kyverno-verify-images.yaml
+kubectl apply -f /opt/app/bootstrap/platform.yaml
 kubectl apply -f /opt/app/bootstrap/app-dev.yaml
 kubectl apply -f /opt/app/bootstrap/app-prod.yaml
 

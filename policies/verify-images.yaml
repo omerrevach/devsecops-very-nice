@@ -1,12 +1,16 @@
-# Only images signed by our own GitHub Actions workflow are allowed to run.
+# Only images signed by our own GitHub Actions workflow may run.
 # Kyverno checks the cosign signature at admission; unsigned or wrongly-signed
-# images are rejected before they ever start.
+# images are rejected before they start.
+#
+# Rollout note: in a cluster that already runs workloads, start with
+# validationFailureAction: Audit (log only), confirm nothing legit is flagged,
+# then switch to Enforce. This is greenfield, so we enforce from the start.
 apiVersion: kyverno.io/v1
 kind: ClusterPolicy
 metadata:
   name: verify-image-signatures
 spec:
-  validationFailureAction: Enforce   # Enforce = block. Audit = log only.
+  validationFailureAction: Enforce   # Audit = log only, Enforce = block
   background: false
   rules:
     - name: verify-ghcr-keyless

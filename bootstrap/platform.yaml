@@ -1,0 +1,21 @@
+# Platform/security: Argo CD manages the Kyverno policy itself (from policies/),
+# so the signature-verification rule is GitOps-managed and self-healed — it
+# can't be quietly deleted or edited by hand.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-policies
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/omerrevach/devsecops-very-nice.git
+    targetRevision: main
+    path: policies
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kyverno
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
