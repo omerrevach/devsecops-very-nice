@@ -1,0 +1,6 @@
+# Dev overrides.
+env: dev
+replicaCount: 1
+ingress:
+  # Paste from `terraform output`: dev.<EIP>.nip.io
+  host: ""

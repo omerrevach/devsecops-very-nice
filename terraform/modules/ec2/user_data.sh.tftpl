@@ -1,0 +1,49 @@
+#!/bin/bash
+# Installs k3s, Argo CD and Kyverno, then applies the GitOps objects.
+set -euxo pipefail
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -y
+apt-get install -y git curl
+# SSM agent ships with the Ubuntu AWS AMI; make sure it is running.
+snap start amazon-ssm-agent || true
+
+# k3s
+curl -sfL https://get.k3s.io | sh -
+export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+until kubectl get nodes 2>/dev/null | grep -q ' Ready'; do sleep 5; done
+
+# helm
+curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+
+# Argo CD + Kyverno (pinned charts). --wait so CRDs exist before we use them.
+helm repo add argo https://argoproj.github.io/argo-helm
+helm repo add kyverno https://kyverno.github.io/kyverno/
+helm repo update
+
+kubectl create namespace argocd
+helm install argocd argo/argo-cd -n argocd --version "${argocd_chart_version}" --wait --timeout 10m
+
+kubectl create namespace kyverno
+helm install kyverno kyverno/kyverno -n kyverno --version "${kyverno_chart_version}" --wait --timeout 10m
+
+# GitOps objects from the repo
+git clone "${repo_url}" /opt/app
+kubectl apply -f /opt/app/bootstrap/kyverno-verify-images.yaml
+kubectl apply -f /opt/app/bootstrap/app-dev.yaml
+kubectl apply -f /opt/app/bootstrap/app-prod.yaml
+
+# Keep the Argo CD admin UI on localhost:8080 so `make argocd-ui` reaches it via
+# SSM. The app itself is public through Traefik ingress, not through this.
+cat >/etc/systemd/system/argocd-ui.service <<'EOF'
+[Unit]
+After=k3s.service
+[Service]
+Environment=KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+ExecStart=/usr/local/bin/kubectl -n argocd port-forward svc/argocd-server 8080:443
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl enable --now argocd-ui.service

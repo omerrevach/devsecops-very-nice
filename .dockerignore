@@ -1,0 +1,12 @@
+# Keep the build context tiny and secret-free.
+.git
+.github
+terraform
+deploy
+bootstrap
+README.md
+Makefile
+**/__pycache__
+*.pyc
+*.pyo
+.DS_Store

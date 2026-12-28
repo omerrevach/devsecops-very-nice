@@ -1,0 +1,6 @@
+# Prod overrides.
+env: prod
+replicaCount: 2
+ingress:
+  # Paste from `terraform output`: prod.<EIP>.nip.io
+  host: ""

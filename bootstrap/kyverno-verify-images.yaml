@@ -1,0 +1,31 @@
+# Only images signed by our own GitHub Actions workflow are allowed to run.
+# Kyverno checks the cosign signature at admission; unsigned or wrongly-signed
+# images are rejected before they ever start.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-image-signatures
+spec:
+  validationFailureAction: Enforce   # Enforce = block. Audit = log only.
+  background: false
+  rules:
+    - name: verify-ghcr-keyless
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      verifyImages:
+        # Only our images are checked. Everything else passes untouched.
+        - imageReferences:
+            - "ghcr.io/omerrevach/devsecops-very-nice*"
+          required: true
+          attestors:
+            - entries:
+                # Keyless: trust a signature only if it came from GitHub's OIDC
+                # and from our ci.yaml workflow.
+                - keyless:
+                    issuer: "https://token.actions.githubusercontent.com"
+                    subjectRegExp: "https://github.com/omerrevach/devsecops-very-nice/.github/workflows/ci.yaml@refs/heads/.*"
+                    rekor:
+                      url: https://rekor.sigstore.dev

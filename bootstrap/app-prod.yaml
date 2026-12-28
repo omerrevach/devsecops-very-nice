@@ -1,0 +1,26 @@
+# Prod: watches the prod branch, deploys into the prod namespace.
+# Changes reach prod only through a PR from dev (promotion).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: very-nice-prod
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/omerrevach/devsecops-very-nice.git
+    targetRevision: prod
+    path: deploy/app
+    helm:
+      valueFiles:
+        - values.yaml
+        - values-prod.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: prod
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

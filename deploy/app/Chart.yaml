@@ -1,0 +1,6 @@
+apiVersion: v2
+name: devsecops-very-nice
+description: DevSecOps very nice sample app (FastAPI), deployed by Argo CD.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

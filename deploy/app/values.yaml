@@ -1,0 +1,25 @@
+# Shared defaults for all environments.
+# Per-environment overrides live in values-dev.yaml and values-prod.yaml.
+
+image:
+  repository: ghcr.io/omerrevach/devsecops-very-nice
+  # Set by CI after the image is signed. We deploy by digest, never a tag.
+  digest: ""
+
+replicaCount: 1
+
+service:
+  port: 80
+  targetPort: 8000
+
+ingress:
+  # Set per environment to <env>.<EIP>.nip.io (Terraform prints the exact value).
+  host: ""
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
